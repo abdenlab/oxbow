@@ -159,6 +159,12 @@ def from_fasta(
         ``source`` instead.
     fields : list[str], optional
         Specific fields to project. By default, all fields are included.
+    coords : Literal["01", "11"], optional [default: "11"]
+        Coordinate system for query ranges. "01" for 0-based half-open, "11"
+        for 1-based closed. Region strings in UCSC notation (e.g.
+        ``chr1:10000-20000``) are interpreted using this convention, whereas
+        bracket notation (e.g. ``chr1:[10000,20000)``) overrides it. See
+        :doc:`/user-guide/coordinate-systems` for details.
     regions : list[str], optional
         Provide one or more genomic ranges to slice subsequences as output
         records. Only applicable if an associated index file is available.

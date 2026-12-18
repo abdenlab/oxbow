@@ -164,6 +164,13 @@ def from_gtf(
         nested in an "attributes" column. If None, attribute definitions are
         omitted. To discover attribute definitions, use the
         ``with_attributes()`` method on the returned data source.
+    coords : Literal["01", "11"], optional [default: "11"]
+        Coordinate system for returned positions and query
+        ranges. "01" for 0-based half-open, "11" for 1-based closed. Region
+        strings in UCSC notation (e.g. ``chr1:10000-20000``) are interpreted
+        using this convention, whereas bracket notation (e.g.
+        ``chr1:[10000,20000)``) overrides it. See
+        :doc:`/user-guide/coordinate-systems` for details.
     regions : str | list[str], optional
         One or more genomic regions to query. Only applicable if an associated
         index file is available.
@@ -245,6 +252,13 @@ def from_gff(
         nested in an "attributes" column. If None, attribute definitions are
         omitted. To discover attribute definitions, use the
         ``with_attributes()`` method on the returned data source.
+    coords : Literal["01", "11"], optional [default: "11"]
+        Coordinate system for returned positions and query
+        ranges. "01" for 0-based half-open, "11" for 1-based closed. Region
+        strings in UCSC notation (e.g. ``chr1:10000-20000``) are interpreted
+        using this convention, whereas bracket notation (e.g.
+        ``chr1:[10000,20000)``) overrides it. See
+        :doc:`/user-guide/coordinate-systems` for details.
     regions : str | list[str], optional
         One or more genomic regions to query. Only applicable if an associated
         index file is available.
