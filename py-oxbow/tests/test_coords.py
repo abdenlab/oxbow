@@ -9,6 +9,7 @@ Passing coords="11" to a 0-based format shifts start positions by +1.
 """
 
 import pyarrow as pa
+import pytest
 
 import oxbow.oxbow as ox
 
@@ -151,3 +152,28 @@ class TestBigBedCoords:
             col="start",
         )
         assert one_based == [v + 1 for v in default]
+
+
+# -- High-level from_* API -----------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "from_func, path, kwargs, col, native, other, shift",
+    [
+        ("from_sam", "data/sample.sam", {}, "pos", "11", "01", -1),
+        ("from_bam", "data/sample.bam", {}, "pos", "11", "01", -1),
+        ("from_vcf", "data/sample.vcf", {}, "pos", "11", "01", -1),
+        ("from_gtf", "data/sample.gtf", {}, "start", "11", "01", -1),
+        ("from_gff", "data/sample.gff", {}, "start", "11", "01", -1),
+        ("from_bed", "data/sample.bed", {"bed_schema": "bed9"}, "start", "01", "11", 1),
+        ("from_bigbed", "data/sample.bb", {}, "start", "01", "11", 1),
+        ("from_bigwig", "data/sample.bw", {}, "start", "01", "11", 1),
+    ],
+)
+def test_from_func_forwards_coords(from_func, path, kwargs, col, native, other, shift):
+    import oxbow
+
+    func = getattr(oxbow, from_func)
+    native_vals = func(path, coords=native, **kwargs).to_polars()[col].to_list()
+    other_vals = func(path, coords=other, **kwargs).to_polars()[col].to_list()
+    assert other_vals == [v + shift for v in native_vals]
