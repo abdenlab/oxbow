@@ -292,5 +292,6 @@ def from_gff(
         compressed=bgzf_compressed,
         regions=regions,
         attribute_defs=attribute_defs,
+        coords=coords,
         batch_size=batch_size,
     )
