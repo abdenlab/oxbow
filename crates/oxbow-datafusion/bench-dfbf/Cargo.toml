@@ -1,0 +1,19 @@
+# The same queries as `examples/bench.rs`, through datafusion-bio-formats.
+# It uses DataFusion 55 and arrow 59, so it cannot share a binary with the
+# provider. datafusion-bio-formats is pinned to v1.17.0.
+[workspace]
+
+[package]
+name = "bench-dfbf"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+datafusion-bio-format-bam = { git = "https://github.com/biodatageeks/datafusion-bio-formats", rev = "1b35426f0fef8d2ceeb160ad7e825953dada14b5" }
+datafusion-bio-format-core = { git = "https://github.com/biodatageeks/datafusion-bio-formats", rev = "1b35426f0fef8d2ceeb160ad7e825953dada14b5" }
+datafusion = { version = "=55.2.0", default-features = false }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[profile.release]
+debug = false

@@ -1,0 +1,27 @@
+[package]
+name = "oxbow-legacy"
+version = "0.8.1"
+publish = false
+edition = "2021"
+license = "MIT OR Apache-2.0"
+readme = "./README.md"
+description = "The oxbow 0.8 engine, kept for the functions of the 0.8 Python API."
+homepage = "https://oxbow.readthedocs.io"
+repository = "https://github.com/abdenlab/oxbow"
+keywords = ["genomics", "ngs", "bioinformatics", "dataframe", "arrow"]
+categories = [
+    "data-structures",
+    "encoding",
+    "science::bioinformatics::genomics", 
+    "science::bioinformatics::sequence-analysis",
+    "parsing",
+]
+
+[dependencies]
+arrow = { version = "60" }
+arrow-array = { version = "60" }
+arrow-schema = { version = "60" }
+bigtools = { version = "0.5.6", features = ["read"] }
+indexmap = "2.12.1"
+noodles = { version = "0.107", features = ["bam", "bcf", "bed", "bgzf", "core", "csi", "cram", "fasta", "fastq", "gff", "gtf", "sam", "tabix", "vcf"] }
+thiserror = "2"

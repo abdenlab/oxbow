@@ -22,24 +22,24 @@ Clone the repository from GitHub:
 git clone https://github.com/abdenlab/oxbow.git
 ```
 
-The Python library is located in the `py-oxbow` directory. Navigate to it and install the library using `pip`:
+The Python library is located in the `python/oxbow` directory. Navigate to it and install the library using `pip`:
 
 ```bash
-cd py-oxbow
+cd python/oxbow
 pip install .
 ```
 
 or `uv`:
 
 ```bash
-cd py-oxbow
+cd python/oxbow
 uv sync
 ```
 
 Alternatively, you can instruct `pip` to clone and install directly from GitHub by specifying the branch name and sub-directory using the following syntax:
 
 ```bash
-pip install 'git+https://github.com/abdenlab/oxbow.git@main#egg=oxbow&subdirectory=py-oxbow'
+pip install 'git+https://github.com/abdenlab/oxbow.git@main#egg=oxbow&subdirectory=python/oxbow'
 ```
 :::
 
@@ -67,17 +67,11 @@ Clone the repository from GitHub:
 git clone https://github.com/abdenlab/oxbow.git
 ```
 
-The Rust library is located in the `oxbow` directory. Navigate to it and build the library using `cargo`:
+The Rust library is located in the `crates/oxbow` directory. Navigate to it and build the library using `cargo`:
 
 ```bash
-cd oxbow
+cd crates/oxbow
 cargo build --release
-```
-
-To install the library system-wide, run:
-
-```bash
-cargo install --path .
 ```
 
 :::
@@ -98,7 +92,7 @@ Once Rust is working, you can install this package from GitHub via `devtools::in
 
 ```R
 > library(devtools)
-> devtools::install_github("abdenlab/oxbow", subdir="r-oxbow")
+> devtools::install_github("abdenlab/oxbow", subdir="r")
 ```
 
 Or clone the repository from GitHub and install locally:
@@ -111,7 +105,7 @@ R
 
 ```R
 > library(devtools)
-> devtools::install_local("r-oxbow")
+> devtools::install_local("r")
 ```
 :::
 

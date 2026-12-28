@@ -1,0 +1,25 @@
+[build-system]
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
+
+[project]
+name = "oxbow-datafusion"
+version = "0.0.1"
+description = "Experimental: oxbow tables as DataFusion table providers, with native partitions and filter pushdown"
+requires-python = ">=3.11"
+license = "MIT OR Apache-2.0"
+# The table provider crosses to datafusion-python through its FFI, whose
+# structs change between major versions: the majors must match.
+dependencies = ["datafusion>=56,<57"]
+
+[dependency-groups]
+dev = ["pytest>=8", "pyarrow>=17", "maturin>=1.8,<2"]
+
+[tool.maturin]
+module-name = "oxbow_datafusion._core"
+python-source = "."
+profile = "release"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["network: needs the network (OXBOW_NETWORK=1)"]

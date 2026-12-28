@@ -1,0 +1,18 @@
+[package]
+name = "oxbow-kernels"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Arrow kernels for genomic tables: rasterization, events and expressions"
+
+[dependencies]
+arrow-array.workspace = true
+arrow-schema.workspace = true
+arrow-buffer.workspace = true
+arrow-data.workspace = true
+arrow-select.workspace = true
+arrow-cmp.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true

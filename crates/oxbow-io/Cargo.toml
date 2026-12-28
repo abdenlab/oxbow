@@ -1,0 +1,27 @@
+[package]
+name = "oxbow-io"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "oxbow's tables over object_store: locations, the URL and credential policy, and async drivers for opening, scanning and splitting"
+
+[features]
+default = []
+# From a URL and storage options to a store: local files, HTTP, S3, GCS
+# and Azure, with the credential policy. The drivers need none of it.
+resolve = ["object_store/fs", "object_store/http", "object_store/aws", "object_store/gcp", "object_store/azure", "dep:url"]
+
+[dependencies]
+oxbow-core = { path = "../oxbow-core" }
+# The same range as the DataFusion workspace, whose lock file is its own,
+# so that Arc<dyn ObjectStore> is one type in both.
+object_store = { version = "0.14", default-features = false }
+futures = "0.3"
+thiserror.workspace = true
+url = { version = "2", optional = true }
+
+[dev-dependencies]
+object_store = { version = "0.14", default-features = false, features = ["fs"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+oxbow = { path = "../oxbow" }

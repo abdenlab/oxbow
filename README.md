@@ -8,13 +8,15 @@ For example, through oxbow you can access conventional NGS files as in-memory or
 
 Read the [documentation](https://oxbow.readthedocs.io/).
 
-The project is organized as a multi-package monorepo with three main components:
+The project is a monorepo:
 
-1. [**rs-oxbow**](https://crates.io/crates/oxbow) (`oxbow/`) - A reusable, Rust library providing core parsing and streaming functionality (https://docs.rs/oxbow/)
-2. [**py-oxbow**](https://pypi.org/project/oxbow/) (`py-oxbow/`) - Python bindings built with PyO3/maturin
-3. **r-oxbow** (`r-oxbow/`) - R bindings built with rextendr (minimal, under development)
+1. [**Rust**](https://crates.io/crates/oxbow) (`crates/`) - The `oxbow` library reads regions, partitions and whole files as streams of Arrow batches, and does no I/O of its own. `oxbow-kernels` aggregates Arrow tables over genomic bins. `oxbow-datafusion` is an experimental table provider for DataFusion.
+2. [**Python**](https://pypi.org/project/oxbow/) (`python/oxbow/`) - One class per format, and the kernels.
+3. **JavaScript** (`js/`) - The library compiled to WebAssembly, for reading remote files in the browser.
+4. **R** (`r/`) - Minimal bindings, under development.
 
-Data I/O is handled entirely in Rust, with rich high-level features exposed via Python and R.
+> [!NOTE]
+> Version 0.9 has a new engine and a new Python API (`ox.BamFile` and the other classes). The functions of 0.8 (`ox.from_bam`, `ox.read_bam` and the others) still work, with a warning, and will be removed in 1.0. The 0.8 engine is in `legacy/`. See the [migration guide](docs/user-guide/migrating.md).
 
 Learn more from our 
 [blog post](https://open.substack.com/pub/lifeinbytes/p/breaking-out-of-bioinformatic-data-silos?utm_campaign=post&utm_medium=web).

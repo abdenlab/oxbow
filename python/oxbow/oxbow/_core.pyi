@@ -1,0 +1,366 @@
+# Type stub for the PyO3 binding (src/lib.rs).
+#
+# Hand-written; `scripts/check-types.sh` checks it against the built module
+# with `python -m mypy.stubtest oxbow._core`. Change it with the binding.
+#
+# Arrow values that the binding returns are pyo3-arrow objects; they are
+# typed here by the Arrow PyCapsule methods they have, not as pyarrow types.
+# JSON-like results that the binding builds with `pythonize` are `_Json`.
+
+from collections.abc import Callable, Iterable, Sequence
+from typing import (
+    Any,
+    Final,
+    Literal,
+    Protocol,
+    Self,
+    TypeAlias,
+    final,
+    type_check_only,
+)
+
+from typing_extensions import Buffer, CapsuleType
+
+from oxbow._types import KernelReport
+
+# Defined at runtime in oxbow.interval, since IntervalFile.layout returns it.
+from oxbow.interval import (
+    _IntervalLayout,  # pyright: ignore[reportPrivateUsage] -- the stub of the module that returns it
+)
+from oxbow.typing import FieldDecl
+
+__all__ = [
+    "BamTable",
+    "BbiFile",
+    "BbiTable",
+    "BcfTable",
+    "BedTable",
+    "CramTable",
+    "Discovery",
+    "FastaTable",
+    "FastqTable",
+    "GenericTable",
+    "Grid",
+    "GxfTable",
+    "Merge",
+    "Opened",
+    "Opening",
+    "Operator",
+    "SamTable",
+    "Scan",
+    "State",
+    "VcfTable",
+    "ZoneGroup",
+    "__version__",
+    "candidates",
+    "capabilities",
+    "check_projection",
+    "check_strand_pair",
+    "cram_decoding",
+    "events",
+    "filter",
+    "interleave_strands",
+    "open_format",
+    "overlapping",
+    "region",
+    "reopen",
+    "table_intervals",
+    "with_column",
+]
+
+__version__: Final[str]
+
+# Arrow values, by the PyCapsule interface methods they have. The binding
+# passes a schema capsule or None as requested_schema. The parameter is a
+# CapsuleType, not object, because pyarrow-stubs declares it so on pa.Table
+# and pa.RecordBatch, and a Protocol whose parameter is wider would refuse
+# them. typing_extensions is read only by the checkers (types.CapsuleType
+# is 3.13+).
+
+@type_check_only
+class _SchemaExportable(Protocol):
+    def __arrow_c_schema__(self) -> object: ...
+
+@type_check_only
+class _StreamExportable(Protocol):
+    def __arrow_c_stream__(
+        self, requested_schema: CapsuleType | None = None
+    ) -> object: ...
+
+# What the binding reads a batch from. A pa.RecordBatch has no
+# __arrow_c_schema__, so the input needs only __arrow_c_array__.
+@type_check_only
+class _ArrayInput(Protocol):
+    def __arrow_c_array__(
+        self, requested_schema: CapsuleType | None = None
+    ) -> tuple[object, object]: ...
+
+# A batch that the binding gives, which also exports its schema.
+@type_check_only
+class _ArrayExportable(_ArrayInput, _SchemaExportable, Protocol): ...
+
+@type_check_only
+class _ArrowTable(_StreamExportable, _SchemaExportable, Protocol): ...
+
+# The binding reads each block with the buffer protocol: any buffer whose
+# items are single bytes, such as bytes, a memoryview or obstore's Bytes.
+_Block: TypeAlias = Buffer
+# Called with [(start, end), ...]; returns one block per range, in order.
+_ReadRanges: TypeAlias = Callable[[list[tuple[int, int]]], Iterable[_Block]]
+_Contig: TypeAlias = tuple[str, int | None]
+_Interval: TypeAlias = tuple[str, int, int | None]
+# (object name, (offset, length) or None for the whole object)
+_Request: TypeAlias = tuple[str, tuple[int, int] | None]
+_Json: TypeAlias = dict[str, Any]
+
+@final
+class Scan:
+    @property
+    def schema(self) -> _SchemaExportable: ...
+    def __iter__(self) -> Self: ...
+    def __next__(self) -> _ArrayExportable: ...
+
+@final
+class Opening:
+    def step(self) -> list[_Request] | None: ...
+    def add(self, object: str, offset: int, bytes: _Block) -> None: ...
+    def size(self, object: str, size: int) -> None: ...
+    def eof(self, object: str, at: int) -> None: ...
+    def absent(
+        self, object: str, why: Literal["not found", "denied", "not looked"]
+    ) -> None: ...
+    def opened(self) -> Opened: ...
+    def snapshot(self) -> bytes: ...
+    def result(self) -> list[str] | list[int]: ...
+
+@final
+class Opened:
+    def size(self) -> int | None: ...
+    def info(self) -> _Json: ...
+    def table(self, options: str) -> _AnyTable: ...
+    def bbi_file(self) -> BbiFile: ...
+    def directives(self) -> Opening: ...
+    def zoom_counts(self) -> Opening: ...
+
+# Every table class that the binding's table_class! macro makes: what
+# Opened.table gives. A table class added to the macro is added here.
+_AnyTable: TypeAlias = (
+    BamTable
+    | SamTable
+    | CramTable
+    | VcfTable
+    | BcfTable
+    | BedTable
+    | GxfTable
+    | GenericTable
+    | BbiTable
+    | FastaTable
+    | FastqTable
+)
+
+# The methods that the binding's table_class! macro gives every table,
+# plus has_index and index_metadata, which every table defines.
+@type_check_only
+class _TableBase:
+    def contigs(self) -> list[_Contig]: ...
+    def contigs_complete(self) -> bool: ...
+    def schema(self) -> _SchemaExportable: ...
+    def check_declared(self, declared: str) -> None: ...
+    def loci(self, predicate: str) -> list[tuple[str, int, int]] | None: ...
+    def has_index(self) -> bool: ...
+    def index_metadata(self) -> _Json | None: ...
+
+# A table with the macro's generic scan and plan.
+@type_check_only
+class _Scannable(_TableBase):
+    def scan(self, query: str, read_ranges: _ReadRanges, options: str) -> Scan: ...
+    def plan(
+        self, query: str, options: str, read_ranges: _ReadRanges
+    ) -> list[_Json]: ...
+
+@final
+class BamTable(_Scannable):
+    def unplaced(self) -> int | None: ...
+    def header_text(self) -> str: ...
+    def header(self) -> _Json: ...
+
+@final
+class SamTable(_Scannable):
+    def unplaced(self) -> int | None: ...
+    def header_text(self) -> str: ...
+    def header(self) -> _Json: ...
+
+@final
+class CramTable(_TableBase):
+    def unplaced(self) -> None: ...
+    def header_text(self) -> str: ...
+    def header(self) -> _Json: ...
+    # `query` is the core's JSON: null, "*", or a {"union": ...} on one contig.
+    def reference_windows(self, query: str) -> list[tuple[str, int, int]] | None: ...
+    def scan_file_windows(self, read_ranges: _ReadRanges, options: str) -> Scan: ...
+    def scan(
+        self,
+        query: str,
+        read_ranges: _ReadRanges,
+        options: str,
+        reference: Sequence[tuple[str, int, bytes]],
+    ) -> Scan: ...
+
+@final
+class VcfTable(_Scannable):
+    def header_text(self) -> str: ...
+    def header(self) -> _Json: ...
+    def samples(self) -> list[str]: ...
+    def all_samples(self) -> list[str]: ...
+    def info_fields(self) -> list[FieldDecl]: ...
+    def genotype_fields(self) -> list[FieldDecl]: ...
+
+@final
+class BcfTable(_Scannable):
+    def header_text(self) -> str: ...
+    def header(self) -> _Json: ...
+    def samples(self) -> list[str]: ...
+    def all_samples(self) -> list[str]: ...
+    def info_fields(self) -> list[FieldDecl]: ...
+    def genotype_fields(self) -> list[FieldDecl]: ...
+
+@final
+class BedTable(_Scannable): ...
+
+@final
+class GxfTable(_Scannable): ...
+
+# How a generic interval file's lines are read. Defined in oxbow.interval,
+# at runtime, because IntervalFile.layout returns it.
+
+@final
+class GenericTable(_Scannable):
+    def layout(self) -> _IntervalLayout: ...
+
+@final
+class BbiTable(_Scannable): ...
+
+@final
+class FastaTable(_Scannable):
+    def records(self) -> list[_Json]: ...
+    def slice(
+        self,
+        chrom: str,
+        start: int,
+        end: int | None,
+        options: str,
+        read_ranges: _ReadRanges,
+        scan_options: str,
+    ) -> Scan: ...
+    def slice_batch(
+        self,
+        queries: _StreamExportable,
+        options: str,
+        read_ranges: _ReadRanges,
+        scan_options: str,
+    ) -> Scan: ...
+
+@final
+class FastqTable(_Scannable): ...
+
+@final
+class BbiFile:
+    def kind(self) -> Literal["bigwig", "bigbed"]: ...
+    def zoom_levels(self) -> list[int]: ...
+    def level_for(self, bin_size: float, min_records_per_bin: float) -> int | None: ...
+    def header(self) -> _Json: ...
+
+@final
+class Discovery:
+    def __new__(cls, format: str) -> Self: ...
+    @property
+    def column(self) -> str: ...
+    def plan(
+        self,
+        contigs: Sequence[tuple[str, int | None]],
+        rows: int | None,
+        *,
+        indexed: bool,
+        whole: bool,
+        unplaced: bool,
+    ) -> None: ...
+    def next_probe(self) -> _Json | None: ...
+    def add(self, batch: _ArrayInput) -> None: ...
+    def finish(self) -> _Json: ...
+
+def open_format(format: str, size: int | None = None) -> Opening: ...
+def reopen(format: str, snapshot: bytes) -> Opened: ...
+def capabilities(format: str) -> dict[str, bool]: ...
+def candidates(
+    format: str, role: str, main: str, *, path: bool = False
+) -> list[str]: ...
+def cram_decoding() -> dict[str, str | int]: ...
+def region(item: object) -> _Interval: ...
+def table_intervals(table: _StreamExportable) -> list[_Interval]: ...
+def overlapping(
+    data: _StreamExportable, intervals: Sequence[_Interval]
+) -> _ArrowTable: ...
+def check_projection(schema: _SchemaExportable, columns: Sequence[str]) -> None: ...
+
+@final
+class Grid:
+    @staticmethod
+    def new(zones: _StreamExportable | None, params: str) -> Grid: ...
+    @staticmethod
+    def disjoin(
+        table: _StreamExportable,
+        zones: _StreamExportable | None,
+        contigs: Sequence[tuple[str, int | None]] | None,
+        orient: str | None,
+    ) -> Grid: ...
+    def as_runs(self) -> Grid: ...
+    def as_zones(self, coords: bool) -> Grid: ...
+    def with_zone_id(self) -> Grid: ...
+    def with_bin(self) -> Grid: ...
+    def check_contigs(self, contigs: Sequence[tuple[str, int | None]]) -> Grid: ...
+    def table(self) -> _ArrowTable: ...
+    def bin_size(self) -> int: ...
+    def groups(self, n: int) -> list[ZoneGroup]: ...
+    def contig_names(self) -> list[str]: ...
+    def n_zones(self) -> int: ...
+
+@final
+class Merge:
+    def __new__(cls, schema: _SchemaExportable, drop_gaps: bool) -> Self: ...
+    def output_schema(self) -> _SchemaExportable: ...
+    def push(self, data: _StreamExportable) -> _ArrowTable: ...
+    def finish(self) -> _ArrowTable: ...
+
+@final
+class ZoneGroup:
+    def __len__(self) -> int: ...
+
+@final
+class State:
+    def push(self, data: _StreamExportable) -> None: ...
+    def finish(self) -> tuple[_ArrowTable, KernelReport]: ...
+
+@final
+class Operator:
+    def __new__(
+        cls,
+        op: str,
+        grid: Grid,
+        request: str,
+        schema: _SchemaExportable,
+        strand: str | None = None,
+    ) -> Self: ...
+    def output_schema(self) -> _SchemaExportable: ...
+    def regions(self, group: ZoneGroup) -> list[tuple[str, int, int]]: ...
+    def state(self, group: ZoneGroup) -> State: ...
+
+def check_strand_pair(plus: Operator, minus: Operator) -> None: ...
+def interleave_strands(
+    plus_op: Operator,
+    group: ZoneGroup,
+    plus: _StreamExportable,
+    minus: _StreamExportable,
+) -> _ArrowTable: ...
+def events(data: _StreamExportable, request: str) -> _ArrowTable: ...
+def filter(data: _StreamExportable, expr: str) -> _ArrowTable: ...
+def with_column(data: _StreamExportable, name: str, expr: str) -> _ArrowTable: ...

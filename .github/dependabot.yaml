@@ -9,13 +9,14 @@ updates:
         patterns:
           - "*"
   - package-ecosystem: "pip"
-    directory: "/py-oxbow"
+    directory: "/python/oxbow"
     schedule:
       interval: "weekly"
   - package-ecosystem: "cargo"
     directories:
-      - "/oxbow"
-      - "/py-oxbow"
-      - "/r-oxbow/src/rust"
+      - "/"
+      - "/crates/oxbow-datafusion"
+      - "/crates/oxbow-duckdb"
+      - "/r/src/rust"
     schedule:
       interval: "weekly"

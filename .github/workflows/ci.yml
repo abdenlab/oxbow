@@ -13,72 +13,117 @@ env:
   CARGO_INCREMENTAL: 0
 
 jobs:
-  TestOxbow:
+  Rust:
     name: "Test Rust"
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v7
       - run: rustup update
+      - name: Check the crates' layering
+        run: scripts/check-layers.sh
+      - name: Run tests
+        run: cargo test --workspace --exclude oxbow-wasm --exclude oxbow-python --exclude oxbow-legacy --exclude oxbow-legacy-python
 
-      # Typechecking
-      - name: Run Cargo Check
-        run: cargo check -p oxbow -p py-oxbow --all-features
-
-      # Linting
-      - name: Install Clippy
-        run: rustup component add clippy
-      - name: Run Clippy
-        run: cargo clippy -p oxbow -p py-oxbow --all-features -- -D warnings
-
-        # Assert Formatting
-      - name: Install rustfmt
-        run: rustup component add rustfmt
-      - name: Check Formatting
-        run: cargo fmt --all --check
-
-      # Tests
+  Legacy:
+    name: "Test the 0.8 engine"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update
+      - run: rustup component add clippy rustfmt
+      - run: cargo fmt -p oxbow-legacy -p oxbow-legacy-python --check
+      - run: cargo clippy -p oxbow-legacy -p oxbow-legacy-python --no-deps -- -D warnings
       - name: Download fixtures
-        run: cd fixtures && wget -i list.txt
+        run: cd legacy/fixtures && wget -i list.txt
+      - run: cargo test -p oxbow-legacy -p oxbow-legacy-python
 
-      - name: Run Tests
-        run: cargo test -p oxbow -p py-oxbow --all-features
+  R:
+    name: "Test R"
+    runs-on: ubuntu-latest
+    env:
+      NOT_CRAN: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update
+      - uses: r-lib/actions/setup-r@v2
+      # From the built package, as install_github does, and not from the
+      # repository: a path that leaves r/ works only in the repository.
+      - run: R CMD build r
+      - run: R CMD INSTALL oxbow_*.tar.gz
+      - name: Read a file
+        run: Rscript -e 'stopifnot(length(oxbow::read_bam("legacy/fixtures/sample.bam")) > 0)'
 
-  TestPython:
+  Python:
     name: "Test Python"
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: 
-          - '3.9'
-          - '3.10'
-          - '3.11'
-          - '3.12'
-          - '3.13'
-          - '3.14'
-
+        python-version: ['3.11', '3.12', '3.13', '3.14']
     steps:
       - uses: actions/checkout@v7
       - run: rustup update
       - uses: astral-sh/setup-uv@v7
         with:
-          working-directory: "py-oxbow"
+          working-directory: "python/oxbow"
           python-version: ${{ matrix.python-version }}
-      - run: |
-          cd py-oxbow/tests
-          uv run --no-default-groups --dev pytest
+      - name: Run tests
+        run: cd python/oxbow && uv run --no-default-groups --group dev pytest
 
   LintPython:
     name: "Lint Python"
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v7
+      - run: rustup update
       - uses: astral-sh/setup-uv@v7
         with:
-          working-directory: "py-oxbow"
-      - run: |
-          cd py-oxbow
-          uv run --no-default-groups --only-group=dev ruff format --check
-          uv run --no-default-groups --only-group=dev ruff check
+          working-directory: "python/oxbow"
+      - run: cd python/oxbow && uv sync
+      - run: cd python/oxbow && uv run --no-sync ruff format --check
+      - run: cd python/oxbow && uv run --no-sync ruff check
+      - run: scripts/check-types.sh
 
+  DataFusion:
+    name: "Test DataFusion"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update
+      - uses: astral-sh/setup-uv@v7
+      - run: cd crates/oxbow-datafusion && cargo test -p oxbow-datafusion
+      - name: Build the Python package and run its tests
+        working-directory: python/oxbow-datafusion
+        run: |
+          uv venv -p 3.12 .venv
+          uv pip install -p .venv/bin/python -e . -e ../oxbow pytest pyarrow
+          .venv/bin/python -m pytest
+
+  DuckDB:
+    name: "Test DuckDB"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update
+      - uses: astral-sh/setup-uv@v7
+      - name: Build the extension and run its tests against the Python package
+        working-directory: crates/oxbow-duckdb
+        run: |
+          uv venv -p 3.12 .venv
+          uv pip install -p .venv/bin/python "duckdb==2.0.1" pyarrow pytest -e ../../python/oxbow
+          .venv/bin/python make_extension.py
+          .venv/bin/python -m pytest tests
+
+  JavaScript:
+    name: "Test JavaScript"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - run: cd js && npm ci
+      - run: cd js && npm run build
+      - run: cd js && npm test

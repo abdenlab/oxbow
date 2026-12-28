@@ -1,0 +1,30 @@
+[package]
+name = "oxbow-datafusion-python"
+version = "0.0.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+publish = false
+# DataFusion and a newer Rust keep it out of the root workspace.
+workspace = "../../crates/oxbow-datafusion"
+description = "Python bindings for the oxbow DataFusion tables: the extension module oxbow_datafusion._core"
+
+[lib]
+name = "_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+oxbow = { path = "../../crates/oxbow" }
+oxbow-datafusion = { path = "../../crates/oxbow-datafusion" }
+oxbow-io = { path = "../../crates/oxbow-io", features = ["resolve"] }
+# The major version must match the installed datafusion-python's, which
+# checks it when a table is registered.
+datafusion = { version = "56", default-features = false }
+datafusion-ffi = "56"
+object_store = { version = "0.14", features = ["fs", "http", "aws", "gcp", "azure"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
+async-trait = "0.1"
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py311"] }
+serde = "1"
+serde_json = "1"
+url = "2"

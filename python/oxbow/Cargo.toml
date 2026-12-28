@@ -1,0 +1,27 @@
+[package]
+name = "oxbow-python"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Python bindings for oxbow: the extension module oxbow._core"
+publish = false
+
+[lib]
+name = "_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+oxbow = { path = "../../crates/oxbow" }
+# The 0.8 engine, as the submodule `oxbow._core._legacy`. One extension
+# holds both because an extension can link pyo3 only once.
+oxbow-legacy-python = { path = "../../legacy/oxbow-python" }
+arrow-array.workspace = true
+arrow-schema.workspace = true
+arrow-select.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py311"] }
+pyo3-arrow = "0.21"
+serde_path_to_error = "0.1.20"
+pythonize = "0.30"
