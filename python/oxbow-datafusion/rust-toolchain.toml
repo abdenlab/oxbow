@@ -1,0 +1,5 @@
+# DataFusion 56 needs Rust 1.95; the rest of the repository stays on the
+# root toolchain.
+[toolchain]
+channel = "1.95"
+profile = "minimal"

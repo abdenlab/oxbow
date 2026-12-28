@@ -1,0 +1,29 @@
+# A workspace of its own: DataFusion is a large dependency that the wasm and
+# Python builds must not resolve, and it needs a newer Rust than they do.
+# `python/oxbow-datafusion` is the extension module of its wheel.
+[workspace]
+members = [".", "../../python/oxbow-datafusion"]
+exclude = ["bench-dfbf"]
+
+[package]
+name = "oxbow-datafusion"
+version = "0.0.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+publish = false
+description = "DataFusion table providers over the oxbow core"
+
+[dependencies]
+oxbow = { path = "../oxbow" }
+oxbow-io = { path = "../oxbow-io" }
+datafusion = { version = "56", default-features = false }
+object_store = "0.14"
+futures = "0.3"
+tokio = { version = "1", features = ["rt"] }
+async-trait = "0.1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+object_store = { version = "0.14", features = ["fs", "http"] }
+flate2 = "1"
