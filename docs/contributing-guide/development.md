@@ -2,14 +2,20 @@
 
 In Oxbow, data I/O is handled in Rust and rich features are exposed via Python. There are currently minimal bindings to R. Oxbow makes extensive use of the [`noodles`](https://github.com/zaeleus/noodles) and [`bigtools`](https://github.com/jackh726/bigtools) crates to parse genomic file formats.
 
-The overall project is organized as a multi-project "monorepo" split into separate [Rust](https://github.com/abdenlab/oxbow/blob/main/py-oxbow), [Python](https://github.com/abdenlab/oxbow/blob/main/oxbow), and [R](https://github.com/abdenlab/oxbow/blob/main/r-oxbow) packages.
+The overall project is organized as a multi-project "monorepo" with these parts:
+
+- `crates/`: the Rust crates. `oxbow` is the library. It gathers `oxbow-core` (scans, partitions and indexes, with no I/O), `oxbow-formats` (one reader per format) and `oxbow-kernels` (aggregation over Arrow tables). The others connect it to files, DataFusion and DuckDB.
+- `python/`: the Python packages, `oxbow` and `oxbow-datafusion`. Each holds its Rust binding (`src/`), its Python code and its tests.
+- `js/`: the JavaScript package. Its WebAssembly binding is in `rust/`, and the JavaScript that uses it in `src/`.
+- `r/`: the R bindings, over the 0.8 engine.
+- `legacy/`: the 0.8 engine. It serves the 0.8 Python functions and R, and will be removed in 1.0.
 
 
 ## Oxbow (Rust + Python)
 
 ### Project management
 
-The core `oxbow` project is a pure Rust library. The code for the Python package in `py-oxbow` is a hybrid Rust-Python project. The latter requires the [`uv`](https://github.com/astral-sh/uv) package/project manager for development and relies on [PyO3](https://pyo3.rs/)'s [`maturin`](https://github.com/PyO3/maturin) as a Python build system.
+The Python package is a hybrid Rust-Python project, with its Rust code in `python/oxbow/src`. It requires the [`uv`](https://github.com/astral-sh/uv) package/project manager for development and relies on [PyO3](https://pyo3.rs/)'s [`maturin`](https://github.com/PyO3/maturin) as a Python build system.
 
 Ensure you have Rust installed on your system. You can install Rust using [`rustup`](https://rustup.rs/):
 
@@ -17,19 +23,19 @@ Ensure you have Rust installed on your system. You can install Rust using [`rust
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
-Install `uv` by following the instructions [here](https://docs.astral.sh/uv/getting-started/installation/). The Python project's dependencies are organized into [PEP 735](https://peps.python.org/pep-0735/)-style _dependency groups_ in the `pyproject.toml`. The following will create a virtual environment in `py-oxbow/.venv` with all dependency groups:
+Install `uv` by following the instructions [here](https://docs.astral.sh/uv/getting-started/installation/). The Python project's dependencies are organized into [PEP 735](https://peps.python.org/pep-0735/)-style _dependency groups_ in the `pyproject.toml`. The following will create a virtual environment in `python/oxbow/.venv` with all dependency groups:
 
 ```sh
-cd py-oxbow
+cd python/oxbow
 uv sync
 ```
 
 ### Building the Rust crate only
 
-The oxbow Rust crate alone can be built using the standard Rust package manager, [`cargo`](https://doc.rust-lang.org/stable/cargo/index.html). To build the library, navigate to the `oxbow` directory and run `cargo build`:
+The oxbow Rust crate alone can be built using the standard Rust package manager, [`cargo`](https://doc.rust-lang.org/stable/cargo/index.html). To build the library, navigate to the `crates/oxbow` directory and run `cargo build`:
 
 ```bash
-cd oxbow
+cd crates/oxbow
 cargo build  # --release (for non-debug build)
 ```
 
@@ -38,7 +44,7 @@ cargo build  # --release (for non-debug build)
 To (re)build and install a local development version of `oxbow` into your virtual environment:
 
 ```sh
-cd py-oxbow
+cd python/oxbow
 uvx maturin develop --uv
 ```
 
@@ -59,12 +65,6 @@ uv run python
 >>> ...
 ```
 
-or running one of the example notebooks:
-
-```sh
-uv run jupyter lab ./notebooks/bench.ipynb
-```
-
 ### Linting and formatting
 
 We use the standard Rust toolchain for linting and formatting Rust code.
@@ -74,9 +74,9 @@ We use the standard Rust toolchain for linting and formatting Rust code.
 cargo clippy
 ```
 
-The following command formats all source files of the current crate using `rustfmt`:
+The 0.8 engine is formatted with `rustfmt`; the crates in `crates/` are not:
 ```bash
-cargo fmt
+cargo fmt -p oxbow-legacy -p oxbow-legacy-python
 ```
 
 We use [`ruff`](https://astral.sh/ruff) for linting and formatting Python code.
@@ -96,19 +96,21 @@ uv run ruff format
 To run tests on Rust code, we use `cargo`:
 
 ```bash
-cargo test
+cargo test --workspace --exclude oxbow-wasm --exclude oxbow-python
 ```
 
-For Python, we use [`pytest`](https://docs.pytest.org/). Tests currently need to be run from within the tests directory.
+The DataFusion and DuckDB crates are workspaces of their own: run `cargo test` in their directories. The tests of the 0.8 engine need the files listed in `legacy/fixtures/list.txt`.
+
+For Python, we use [`pytest`](https://docs.pytest.org/). The tests of the 0.8 functions are in `tests/legacy`.
 
 ```sh
-cd py-oxbow/tests
+cd python/oxbow
 uv run pytest
 ```
 
 ## R interface
 
-To build the R bindings from source, navigate to the `r-oxbow` directory and start an interactive `R` environment.
+To build the R bindings from source, navigate to the `r` directory and start an interactive `R` environment.
 Make sure you have the [`devtools`](https://devtools.r-lib.org/) and [`rextendr`](https://github.com/extendr/rextendr) libraries installed.
 
 Changes must be recompiled as described [here](https://extendr.github.io/rextendr/articles/package.html#compile-and-use-the-package).
@@ -120,6 +122,6 @@ rextendr::document()
 devtools::load_all(".")
 ```
 
-The Rust extension code is found in `r-oxbow/src/rust/src/lib.rs`. You can use `cargo` commands for linting, formatting, and testing the Rust code. The automatically generated `R` wrappers are found in `r-oxbow/R/extendr-wrappers.rs`. Do not edit this file manually!
+The Rust extension code is found in `r/src/rust/src/lib.rs`. You can use `cargo` commands for linting, formatting, and testing the Rust code. The automatically generated `R` wrappers are found in `r/R/extendr-wrappers.rs`. Do not edit this file manually!
 
-In order to provide default argument values, we layer on an additional wrapper on top of what `rextendr` generates in `r-oxbow/R/api.rs`. This is the user-facing API.
+In order to provide default argument values, we layer on an additional wrapper on top of what `rextendr` generates in `r/R/api.rs`. This is the user-facing API.
