@@ -1,0 +1,31 @@
+{
+  "name": "@composeq/oxbow",
+  "version": "0.0.1",
+  "description": "Genomic file formats as Arrow in the browser: BAM, bigWig, bigBed, BED, GFF, GTF, VCF and FASTA by region, with rasterization, in wasm.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./wasm": "./wasm/oxbow_wasm.js"
+  },
+  "files": [
+    "src",
+    "wasm"
+  ],
+  "scripts": {
+    "build": "../scripts/build-wasm.sh",
+    "test": "node --test test/test.mjs",
+    "bench": "node bench/run.mjs"
+  },
+  "dependencies": {
+    "@uwdata/flechette": "^2.8.1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1",
+    "wasm-opt": "^2.0.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abdenlab/oxbow.git",
+    "directory": "js"
+  }
+}

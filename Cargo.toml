@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/oxbow-kernels", "crates/oxbow-core", "crates/oxbow-formats", "crates/oxbow", "crates/oxbow-io", "python/oxbow", "legacy/oxbow", "legacy/oxbow-python"]
+members = ["crates/oxbow-kernels", "crates/oxbow-core", "crates/oxbow-formats", "crates/oxbow", "crates/oxbow-io", "js/rust", "python/oxbow", "legacy/oxbow", "legacy/oxbow-python"]
 exclude = ["crates/oxbow-datafusion", "crates/oxbow-duckdb", "python/oxbow-datafusion", "r"]
 
 [workspace.package]
