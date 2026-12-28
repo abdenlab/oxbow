@@ -1,0 +1,19 @@
+[package]
+name = 'r-oxbow'
+version = '0.5.0'
+edition = '2021'
+
+[lib]
+crate-type = ['staticlib']
+name = 'oxbow'
+doc = false
+
+[dependencies]
+extendr-api = '*'
+
+# `oxbow` is a symlink to legacy/oxbow. R builds from a copy of this package,
+# and follows the link, so the copy holds the crate too.
+oxbow = { package = "oxbow-legacy", path = "oxbow" }
+noodles = { version = "0.107", features = ["bam", "bcf", "bed", "bgzf", "core", "csi", "cram", "fasta", "fastq", "gff", "gtf", "sam", "tabix", "vcf"] }
+bigtools = { version = "0.5.6", features = ["read"] }
+flate2 = "1.1.5"

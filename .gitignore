@@ -69,9 +69,15 @@ docs/jupyter_execute/
 # VSCode
 .vscode/
 
-fixtures
+# Larger test files are downloaded (legacy/fixtures/list.txt).
+/legacy/fixtures/*
 .Rbuildignore
-py-oxbow/notebooks/*.bam*
+legacy/notebooks/*.bam*
 .ipynb_checkpoints
 _scratch
 .prompts/
+
+# JavaScript
+node_modules/
+/js/wasm
+/js/bench/baseline

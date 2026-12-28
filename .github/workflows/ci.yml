@@ -23,13 +23,13 @@ jobs:
 
       # Typechecking
       - name: Run Cargo Check
-        run: cargo check -p oxbow -p py-oxbow --all-features
+        run: cargo check -p oxbow-legacy -p py-oxbow --all-features
 
       # Linting
       - name: Install Clippy
         run: rustup component add clippy
       - name: Run Clippy
-        run: cargo clippy -p oxbow -p py-oxbow --all-features -- -D warnings
+        run: cargo clippy -p oxbow-legacy -p py-oxbow --all-features -- -D warnings
 
         # Assert Formatting
       - name: Install rustfmt
@@ -39,10 +39,10 @@ jobs:
 
       # Tests
       - name: Download fixtures
-        run: cd fixtures && wget -i list.txt
+        run: cd legacy/fixtures && wget -i list.txt
 
       - name: Run Tests
-        run: cargo test -p oxbow -p py-oxbow --all-features
+        run: cargo test -p oxbow-legacy -p py-oxbow --all-features
 
   TestPython:
     name: "Test Python"
@@ -50,8 +50,6 @@ jobs:
     strategy:
       matrix:
         python-version: 
-          - '3.9'
-          - '3.10'
           - '3.11'
           - '3.12'
           - '3.13'

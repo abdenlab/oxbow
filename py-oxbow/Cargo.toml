@@ -10,10 +10,10 @@ crate-type = ["cdylib"]
 doc = false
 
 [dependencies]
-oxbow = { workspace = true }
-arrow = { workspace = true }
-noodles = { workspace = true }
-bigtools = { workspace = true }
-flate2 = { workspace = true }
-pyo3 = { version = "0.28", features = ["abi3-py39"] }
-pyo3-arrow = { version = "0.17", default-features = false }
+oxbow = { package = "oxbow-legacy", path = "../legacy/oxbow" }
+arrow = { version = "60" }
+noodles = { version = "0.107", features = ["bam", "bcf", "bed", "bgzf", "core", "csi", "cram", "fasta", "fastq", "gff", "gtf", "sam", "tabix", "vcf"] }
+bigtools = { version = "0.5.6", features = ["read"] }
+flate2 = "1.1.5"
+pyo3 = { version = "0.30", features = ["abi3-py311"] }
+pyo3-arrow = { version = "0.21", default-features = false }

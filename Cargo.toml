@@ -1,18 +1,46 @@
 [workspace]
-resolver = "2"
-members = [
-    "oxbow",
-    "py-oxbow",
-    "r-oxbow/src/rust"
-]
+resolver = "3"
+members = ["legacy/oxbow", "py-oxbow"]
+exclude = ["crates/oxbow-datafusion", "crates/oxbow-duckdb", "python/oxbow-datafusion", "r"]
+
+[workspace.package]
+version = "0.9.0-dev"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.94"
 
 [workspace.dependencies]
-oxbow = { path = "oxbow" }
-arrow = { version = "58" }
-arrow-array = { version = "58" }
-arrow-schema = { version = "58" }
-noodles = { version = "0.107", features = ["bam", "bcf", "bed", "bgzf", "core", "csi", "cram", "fasta", "fastq", "gff", "gtf", "sam", "tabix", "vcf"] }
-bigtools = { version = "0.5.6", features = ["read"] }
-flate2 = "1.1.5"
-indexmap = "2.12.1"
+arrow-array = { version = "60", default-features = false }
+arrow-schema = { version = "60", default-features = false }
+arrow-ipc = { version = "60", default-features = false }
+arrow-buffer = { version = "60", default-features = false }
+arrow-select = { version = "60", default-features = false }
+arrow-data = { version = "60", default-features = false }
+arrow-cmp = { version = "60", default-features = false }
+# Each crate names the noodles features it uses.
+noodles = { version = "0.120", default-features = false }
 thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde-wasm-bindgen = "0.6"
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+wasm-bindgen = "=0.2.130"
+getrandom = { version = "0.3", features = ["wasm_js"] }
+
+# The browser build: small above all.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+# Decompression is the floor of every BGZF read, so the decompressor is
+# built for speed while the rest of the wasm is built for size.
+[profile.release.package.zlib-rs]
+opt-level = 3
+
+# The Python extension: fast, and a panic becomes an exception.
+[profile.python]
+inherits = "release"
+opt-level = 3
+panic = "unwind"
