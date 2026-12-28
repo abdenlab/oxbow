@@ -1,0 +1,25 @@
+[package]
+name = "oxbow-duckdb"
+version = "0.0.1"
+edition = "2024"
+publish = false
+description = "oxbow tables as DuckDB table functions, through DuckDB's C API v2"
+
+# Its own workspace: it builds against one DuckDB version, apart from the
+# rest of the repository.
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+oxbow = { path = "../oxbow" }
+duckdb-neo = { version = "=0.20001.0", features = ["build-extension"] }
+arrow-array = { version = "60", default-features = false, features = ["ffi"] }
+arrow-schema = { version = "60", default-features = false, features = ["ffi"] }
+serde = "1"
+serde_json = "1"
+
+[profile.release]
+lto = true
+strip = true
