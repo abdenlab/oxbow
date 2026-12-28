@@ -1,0 +1,25 @@
+[package]
+name = "oxbow"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Region reads of genomic file formats into Arrow, for the browser and for engines"
+homepage = "https://oxbow.readthedocs.io"
+repository = "https://github.com/abdenlab/oxbow"
+keywords = ["genomics", "ngs", "bioinformatics", "dataframe", "arrow"]
+categories = ["data-structures", "encoding", "science::bioinformatics::genomics", "parsing"]
+
+[dependencies]
+oxbow-core = { path = "../oxbow-core", version = "0.9.0-dev" }
+oxbow-formats = { path = "../oxbow-formats", version = "0.9.0-dev" }
+oxbow-kernels = { path = "../oxbow-kernels", version = "0.9.0-dev" }
+arrow-array.workspace = true
+arrow-schema.workspace = true
+arrow-ipc.workspace = true
+
+[dev-dependencies]
+arrow-select.workspace = true
+flate2.workspace = true
+noodles = { workspace = true, features = ["bgzf", "core", "csi", "tabix", "bam", "sam", "vcf", "bcf", "cram", "fasta"] }
+serde_json.workspace = true
