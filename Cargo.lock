@@ -1747,6 +1747,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxbow-kernels"
+version = "0.9.0-dev"
+dependencies = [
+ "arrow-array",
+ "arrow-buffer",
+ "arrow-cmp",
+ "arrow-data",
+ "arrow-schema",
+ "arrow-select",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "oxbow-legacy"
 version = "0.8.1"
 dependencies = [
