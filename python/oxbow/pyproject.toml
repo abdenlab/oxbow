@@ -1,0 +1,180 @@
+[build-system]
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
+
+[project]
+name = "oxbow"
+version = "0.9.0.dev0"
+description = "Read genomic file formats into data frames and more."
+authors = [{ name = "Oxbow Developers", email = "nabdennur@gmail.com" }]
+keywords = ["genomics", "ngs", "bioinformatics", "dataframe", "arrow"]
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT OR Apache-2.0"
+dependencies = [
+    "pyarrow>=19.0.1",
+    # For the functions of oxbow 0.8 only (oxbow/_legacy). They go in 1.0.
+    "arro3-core>=0.5.1",
+    "fsspec>=2025.5.1",
+    "pandas>=2.2.3",
+    "polars>=1.36.0",
+]
+
+[project.urls]
+homepage = "https://github.com/abdenlab/oxbow"
+documentation = "https://oxbow.readthedocs.io/"
+repository = "https://github.com/abdenlab/oxbow"
+issues = "https://github.com/abdenlab/oxbow/issues"
+
+[project.optional-dependencies]
+fsspec = ["fsspec"]
+obstore = ["obstore"]
+pandas = ["pandas>=2"]
+polars = ["polars>=1"]
+dask = ["dask[dataframe]"]
+duckdb = ["duckdb>=1.3"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    # The 0.8 tests (tests/legacy).
+    "pytest-manifest==1.0",
+    "pytest-mock",
+    "pysam",
+    # No wheel for 3.14; the tests that compare with it are skipped there.
+    "pybigtools; python_version < '3.14'",
+    "fsspec",
+    "aiohttp",
+    "certifi",
+    "numpy",
+    "polars",
+    "dask[dataframe]",
+    "duckdb>=1.3",
+    "obstore",
+    "maturin>=1.8,<2",
+    "ruff>=0.17.7",
+    # Docstring validation (tests/test_docstrings.py).
+    "numpydoc>=1.11.0",
+    # Coverage ([tool.coverage] below). core = "sysmon" needs 7.9 or later.
+    "coverage>=7.10",
+    # Type checking (scripts/check-types.sh). Exact pins: the error counts
+    # and the verifytypes threshold depend on the pyright version, so a bump
+    # is a deliberate change that re-measures them. The nodejs extra puts a
+    # Node binary in the lock, so pyright runs offline. mypy is used only
+    # for stubtest.
+    "pyright[nodejs]==1.1.414",
+    "mypy==2.5.0",
+]
+docs = [
+    "myst-nb>=1.2.0",
+    "myst-parser>=4.0.1",
+    "sphinx>=8.1.3",
+    "sphinx-autobuild>=2024.10.3",
+    "sphinx-book-theme>=1.1.4",
+    "sphinx-copybutton>=0.5.2",
+    "sphinx-design>=0.6.1",
+    "toml>=0.10.2",
+]
+# Stubs that the type checker needs to see.
+typecheck = [
+    "pyarrow-stubs>=26,<27",
+    "pandas-stubs>=3.1.2,<3.2",
+]
+
+[tool.uv]
+# Rebuild the extension when its Rust code changes.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "../../Cargo.lock" },
+    { file = "src/**/*.rs" },
+    { file = "../../crates/**/*.rs" },
+    { file = "../../legacy/**/*.rs" },
+]
+default-groups = ["dev", "typecheck"]
+
+[tool.maturin]
+module-name = "oxbow._core"
+python-source = "."
+profile = "python"
+
+[tool.ruff.lint]
+# The 0.8 code is formatted, but not held to these rules.
+exclude = ["oxbow/_legacy/**", "tests/legacy/**"]
+# PYI checks the stub oxbow/_core.pyi; TC checks the TYPE_CHECKING imports.
+# ANN is not adopted: pyright checks the annotations, and ANN reports about
+# 110 unannotated private helpers and callbacks in oxbow/ (and every test
+# function), which need more than a per-file ignore for tests/.
+extend-select = ["PYI", "TC"]
+# TC001-TC003 would move imports used only in annotations under
+# TYPE_CHECKING. That would remove names from the modules' runtime
+# namespaces, which this change keeps as they were, and typing.get_type_hints
+# could then not resolve oxbow's signatures that name them. Only the
+# optional libraries' types are imported under TYPE_CHECKING, and they are
+# the only names that get_type_hints misses (see docs/python-api.md, "Type
+# annotations"). So those three are off.
+ignore = ["TC001", "TC002", "TC003"]
+
+[tool.pyright]
+# The gate is scripts/check-types.sh, whose header gives the policy for
+# optional imports and untyped libraries: pyarrow is checked against
+# pyarrow-stubs, and a wrong stub gets a "# pyright: ignore[rule]" with a
+# reason; optional libraries with types or stubs are installed by the
+# typecheck group; their types are imported under TYPE_CHECKING only.
+include = ["oxbow", "tests"]
+exclude = ["oxbow/_legacy", "tests/legacy"]
+# The strict ratchet: files that pass strict mode with 0 errors. A file
+# joins when it reaches 0 and is not removed to make a change pass. The
+# package's other modules use each other's private names, which strict
+# reports, and io.py reads untyped fsspec values.
+strict = [
+  "oxbow/__init__.py",
+  "oxbow/_core.pyi",
+  "oxbow/typing.py",
+  "tests/_alignments.py",
+  "tests/_arrow.py",
+  "tests/conftest.py",
+  "tests/test_pandas.py",
+]
+pythonVersion = "3.11"
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+reportUnnecessaryTypeIgnoreComment = "error"
+# Every suppression must be a "# pyright: ignore[rule]" with a rule name.
+enableTypeIgnoreComments = false
+
+# The tests index Arrow results directly: a column's to_pylist() items and
+# schema.metadata, which pyarrow-stubs type as Optional. In a test a None
+# there fails the test with a TypeError, which is the check wanted, so the
+# four reportOptional* rules are off for tests/ only; they stay errors in
+# oxbow/. Every other rule is the same as for the package.
+[[tool.pyright.executionEnvironments]]
+root = "tests"
+reportOptionalSubscript = false
+reportOptionalIterable = false
+reportOptionalMemberAccess = false
+reportOptionalOperand = false
+
+# Coverage, from python/oxbow/:
+#   uv run --no-sync coverage run -m pytest -q -p no:cacheprovider && uv run --no-sync coverage report
+# There is no fail_under: the report is read, not gated.
+[tool.coverage.run]
+# sys.monitoring traces the Python callbacks that Polars runs on its own
+# Rust threads, which the default tracer misses (_polars.py: 52% against
+# 95%). It cannot measure branches before Python 3.14, so branch stays
+# off: with branch = true, coverage falls back to the default tracer.
+core = "sysmon"
+source = ["oxbow"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_also = ["if TYPE_CHECKING:", "@overload"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["network: needs the network (OXBOW_NETWORK=1)"]

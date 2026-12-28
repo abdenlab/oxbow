@@ -1,0 +1,8 @@
+# Allowlist for `python -m mypy.stubtest oxbow._core` (scripts/check-types.sh).
+#
+# Each entry names one difference between oxbow/_core.pyi and the built
+# module that stubtest reports and that is intended. Every entry needs a
+# comment above it that says why the difference is right. Keep it short:
+# fix the stub rather than add an entry.
+#
+# No entries yet.

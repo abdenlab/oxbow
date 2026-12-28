@@ -24,10 +24,10 @@ project = "oxbow"
 copyright = f"2023-{datetime.now().year}, Oxbow Developers"
 author = "Oxbow Developers"
 
-cargo_toml_path = os.path.join(os.path.dirname(__file__), "..", "legacy", "oxbow", "Cargo.toml")
+cargo_toml_path = os.path.join(os.path.dirname(__file__), "..", "Cargo.toml")
 with open(cargo_toml_path, "r") as f:
     cargo_toml = toml.load(f)
-crate_version = cargo_toml.get("package", {}).get("version", "unknown")
+crate_version = cargo_toml.get("workspace", {}).get("package", {}).get("version", "unknown")
 
 # -- General configuration ---------------------------------------------------
 
